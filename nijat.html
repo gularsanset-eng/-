@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ниджат Халилов | От ничего ко всему</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #000000;
+            --yellow: #FFD400;
+            --white: #ffffff;
+            --gray: #888888;
+            --dark-gray: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--yellow);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.15s ease, background 0.15s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-follower {
+            width: 8px;
+            height: 8px;
+            background: var(--yellow);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s ease;
+        }
+
+        .cursor.hover {
+            transform: scale(2);
+            background: rgba(255, 212, 0, 0.1);
+        }
+
+        .film-grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        .mouse-light {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 212, 0, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+            transform: translate(-50%, -50%);
+        }
+
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--yellow);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--yellow);
+            z-index: 1000;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        .chapter-nav {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chapter-dot {
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--gray);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .chapter-dot:hover,
+        .chapter-dot.active {
+            border-color: var(--yellow);
+            background: var(--yellow);
+        }
+
+        .chapter-dot::after {
+            content: attr(data-chapter);
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            white-space: nowrap;
+            font-size: 12px;
+            color: var(--gray);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .chapter-dot:hover::after {
+            opacity: 1;
+        }
+
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 100000;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--yellow);
+            opacity: 0;
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        .loader-line {
+            width: 200px;
+            height: 2px;
+            background: var(--dark-gray);
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-line::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background: var(--yellow);
+            animation: loading 2s ease forwards;
+        }
+
+        @keyframes loading {
+            to {
+                width: 100%;
+            }
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, var(--black) 0%, var(--dark-gray) 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero-subtitle {
+            font-size: 14px;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: var(--yellow);
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: revealText 1s ease forwards 0.5s;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 12vw, 10rem);
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: revealText 1s ease forwards 0.8s;
+        }
+
+        .hero-title span {
+            color: var(--yellow);
+        }
+
+        .hero-tagline {
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: var(--gray);
+            opacity: 0;
+            animation: revealText 1s ease forwards 1.1s;
+        }
+
+        @keyframes revealText {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            animation: revealText 1s ease forwards 1.5s;
+        }
+
+        .scroll-indicator span {
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gray);
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 60px;
+            background: linear-gradient(to bottom, var(--yellow), transparent);
+            animation: scrollPulse 2s ease infinite;
+        }
+
+        @keyframes scrollPulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scaleY(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scaleY(0.5);
+            }
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 100px 5%;
+            position: relative;
+        }
+
+        .section-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--yellow);
+            letter-spacing: 5px;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            margin-bottom: 50px;
+            line-height: 1.2;
+        }
+
+        .section-title span {
+            color: var(--yellow);
+            font-style: italic;
+        }
+
+        #prologue {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .prologue-content {
+            max-width: 900px;
+        }
+
+        .prologue-text {
+            font-size: 1.5rem;
+            line-height: 2;
+            color: var(--gray);
+            margin-bottom: 60px;
+        }
+
+        .prologue-highlight {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: var(--yellow);
+            font-style: italic;
+        }
+
+        .chapter {
+            padding: 150px 10%;
+        }
+
+        .chapter-header {
+            margin-bottom: 80px;
+        }
+
+        .chapter-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 200px;
+            font-weight: bold;
+            color: rgba(255, 212, 0, 0.05);
+            position: absolute;
+            top: 50px;
+            right: 10%;
+            line-height: 1;
+            z-index: -1;
+        }
+
+        .chapter-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 100px;
+            align-items: start;
+        }
+
+        .chapter-text {
+            font-size: 1.2rem;
+            line-height: 2;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .chapter-text p {
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .chapter-text p.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s ease;
+        }
+
+        .chapter-visual {
+            position: relative;
+        }
+
+        .polaroid {
+            background: var(--white);
+            padding: 15px 15px 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: rotate(var(--rotation, 0deg));
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+            cursor: pointer;
+        }
+
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.05);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+            z-index: 10;
+        }
+
+        .polaroid img {
+            width: 100%;
+            filter: grayscale(100%);
+            transition: filter 0.5s ease;
+        }
+
+        .polaroid:hover img {
+            filter: grayscale(0%);
+        }
+
+        .polaroid-caption {
+            position: absolute;
+            bottom: 15px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--black);
+        }
+
+        .timeline-section {
+            padding: 100px 0;
+        }
+
+        .timeline-container {
+            position: relative;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 5%;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--yellow), transparent);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: center;
+            padding: 80px 0;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .timeline-node {
+            width: 30px;
+            height: 30px;
+            background: var(--black);
+            border: 3px solid var(--yellow);
+            border-radius: 50%;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover .timeline-node {
+            background: var(--yellow);
+            box-shadow: 0 0 30px var(--yellow);
+        }
+
+        .timeline-content {
+            width: 45%;
+            background: var(--dark-gray);
+            padding: 40px;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content {
+            margin-right: auto;
+            margin-left: 0;
+            text-align: right;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            margin-left: auto;
+            margin-right: 0;
+        }
+
+        .timeline-content:hover {
+            background: rgba(255, 212, 0, 0.1);
+            transform: scale(1.02);
+        }
+
+        .timeline-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--yellow);
+            margin-bottom: 20px;
+        }
+
+        .timeline-description {
+            color: var(--gray);
+            line-height: 1.8;
+        }
+
+        .timeline-image {
+            width: 100%;
+            height: 200px;
+            background: var(--dark-gray);
+            margin-top: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .timeline-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .timeline-content:hover .timeline-image img {
+            transform: scale(1.1);
+        }
+
+        .reflection-section {
+            background: linear-gradient(180deg, var(--black) 0%, var(--dark-gray) 50%, var(--black) 100%);
+            padding: 150px 5%;
+        }
+
+        .reflection-header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 100px;
+        }
+
+        .reflection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .reflection-card {
+            background: rgba(255, 212, 0, 0.03);
+            border: 1px solid rgba(255, 212, 0, 0.2);
+            padding: 40px;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reflection-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 212, 0, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .reflection-card:hover::before {
+            left: 100%;
+        }
+
+        .reflection-card:hover {
+            background: rgba(255, 212, 0, 0.08);
+            border-color: var(--yellow);
+            transform: translateY(-10px);
+        }
+
+        .reflection-card.expanded {
+            grid-column: 1 / -1;
+        }
+
+        .reflection-question {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: var(--white);
+            position: relative;
+            padding-right: 40px;
+        }
+
+        .reflection-icon {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .reflection-card:hover .reflection-icon {
+            background: var(--yellow);
+        }
+
+        .reflection-card.expanded .reflection-icon {
+            transform: rotate(45deg);
+            background: var(--yellow);
+        }
+
+        .reflection-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, margin-top 0.5s ease;
+        }
+
+        .reflection-card.expanded .reflection-answer {
+            max-height: 500px;
+            margin-top: 30px;
+        }
+
+        .reflection-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--gray);
+            color: var(--white);
+            font-size: 1rem;
+            padding: 15px 0;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .reflection-input:focus {
+            border-color: var(--yellow);
+        }
+
+        .reflection-input::placeholder {
+            color: var(--gray);
+        }
+
+        .memory-wall {
+            min-height: 100vh;
+            padding: 100px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .memory-wall-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+
+        .memory-photo {
+            position: absolute;
+            background: var(--dark-gray);
+            cursor: pointer;
+            transition: all 0.5s ease;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .memory-photo:hover {
+            z-index: 100;
+            transform: scale(1.1) !important;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .memory-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(50%);
+            transition: all 0.5s ease;
+        }
+
+        .memory-photo:hover img {
+            filter: grayscale(0%);
+            transform: scale(1.1);
+        }
+
+        .memory-photo-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            transform: translateY(100%);
+            transition: transform 0.5s ease;
+        }
+
+        .memory-photo:hover .memory-photo-overlay {
+            transform: translateY(0);
+        }
+
+        .memory-photo-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: var(--yellow);
+            margin-bottom: 5px;
+        }
+
+        .memory-photo-desc {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .time-capsule {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 5%;
+            background: radial-gradient(ellipse at center, var(--dark-gray) 0%, var(--black) 100%);
+        }
+
+        .capsule-container {
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .capsule-form {
+            background: rgba(255, 212, 0, 0.03);
+            border: 1px solid rgba(255, 212, 0, 0.2);
+            padding: 60px;
+            position: relative;
+        }
+
+        .capsule-icon {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: var(--yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .capsule-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .capsule-subtitle {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 40px;
+        }
+
+        .capsule-textarea {
+            width: 100%;
+            min-height: 250px;
+            background: transparent;
+            border: 1px solid var(--gray);
+            color: var(--white);
+            font-size: 1.1rem;
+            padding: 25px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            line-height: 1.8;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .capsule-textarea:focus {
+            border-color: var(--yellow);
+        }
+
+        .capsule-textarea::placeholder {
+            color: var(--gray);
+        }
+
+        .capsule-save {
+            display: block;
+            width: 100%;
+            padding: 20px;
+            margin-top: 30px;
+            background: var(--yellow);
+            color: var(--black);
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .capsule-save:hover {
+            background: var(--white);
+        }
+
+        .son-chapter {
+            background: linear-gradient(180deg, var(--black) 0%, rgba(255, 212, 0, 0.03) 50%, var(--black) 100%);
+            padding: 150px 10%;
+            text-align: center;
+        }
+
+        .son-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .son-letter {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            line-height: 2.2;
+            text-align: left;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .son-letter p {
+            margin-bottom: 40px;
+        }
+
+        .son-letter .highlight {
+            color: var(--yellow);
+            font-weight: bold;
+        }
+
+        .son-signature {
+            margin-top: 80px;
+            text-align: right;
+        }
+
+        .son-signature-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            color: var(--yellow);
+        }
+
+        .son-signature-name {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-top: 10px;
+        }
+
+        .final-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            position: relative;
+            background: var(--black);
+        }
+
+        .final-content {
+            text-align: center;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .final-content.visible {
+            opacity: 1;
+        }
+
+        .final-text {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            margin-bottom: 50px;
+            line-height: 1.6;
+        }
+
+        .final-signature {
+            font-style: italic;
+            color: var(--yellow);
+        }
+
+        .final-light {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: var(--yellow);
+            opacity: 0.1;
+            transition: height 3s ease;
+            pointer-events: none;
+        }
+
+        .final-light.active {
+            height: 100%;
+        }
+
+        .secret-chapter {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .secret-chapter.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .secret-content {
+            text-align: center;
+            max-width: 800px;
+            padding: 60px;
+        }
+
+        .secret-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: var(--yellow);
+            margin-bottom: 40px;
+        }
+
+        .secret-text {
+            font-size: 1.2rem;
+            line-height: 2;
+            color: var(--gray);
+        }
+
+        .secret-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: none;
+            border: 2px solid var(--yellow);
+            color: var(--yellow);
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .secret-close:hover {
+            background: var(--yellow);
+            color: var(--black);
+        }
+
+        .easter-egg-toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--yellow);
+            color: var(--black);
+            padding: 20px 40px;
+            font-weight: 600;
+            z-index: 10001;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .easter-egg-toast.active {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .image-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .image-viewer.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .image-viewer img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+
+        .image-viewer-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: none;
+            border: 2px solid var(--yellow);
+            color: var(--yellow);
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .image-viewer-close:hover {
+            background: var(--yellow);
+            color: var(--black);
+        }
+
+        @media (max-width: 1024px) {
+            .chapter-content {
+                grid-template-columns: 1fr;
+                gap: 60px;
+            }
+
+            .chapter-number {
+                font-size: 120px;
+            }
+
+            .timeline-line {
+                left: 30px;
+            }
+
+            .timeline-content {
+                width: calc(100% - 80px);
+                margin-left: 60px !important;
+                margin-right: 0 !important;
+                text-align: left !important;
+            }
+
+            .timeline-node {
+                left: 30px;
+            }
+
+            .chapter-nav {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            section {
+                padding: 80px 5%;
+            }
+
+            .chapter {
+                padding: 80px 5%;
+            }
+
+            .hero-title {
+                font-size: 3rem;
+            }
+
+            .chapter-number {
+                font-size: 80px;
+            }
+
+            .polaroid {
+                transform: none !important;
+            }
+
+            .reflection-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .capsule-form {
+                padding: 40px 20px;
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .cinematic-bars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        .cinematic-bars::before,
+        .cinematic-bars::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: var(--black);
+        }
+
+        .cinematic-bars::before {
+            top: 0;
+        }
+
+        .cinematic-bars::after {
+            bottom: 0;
+        }
+
+        .image-placeholder {
+            background: linear-gradient(135deg, var(--dark-gray) 0%, #2a2a2a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 212, 0, 0.05), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            100% { left: 100%; }
+        }
+
+        .image-placeholder-icon {
+            font-size: 40px;
+            opacity: 0.3;
+            z-index: 1;
+        }
+
+        .image-placeholder-text {
+            font-size: 12px;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 1;
+        }
+
+        .image-placeholder-filename {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--yellow);
+            margin-top: 5px;
+            z-index: 1;
+        }
+
+        .image-placeholder.loaded {
+            background: transparent;
+        }
+
+        .image-placeholder.loaded::before {
+            display: none;
+        }
+
+        .image-placeholder.loaded .image-placeholder-icon,
+        .image-placeholder.loaded .image-placeholder-text,
+        .image-placeholder.loaded .image-placeholder-filename {
+            display: none;
+        }
+
+        .image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+    <div class="cinematic-bars"></div>
+    <div class="film-grain"></div>
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+    <div class="mouse-light"></div>
+    <div class="particles-container" id="particles"></div>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <nav class="chapter-nav" id="chapterNav">
+        <div class="chapter-dot" data-chapter="Начало" data-target="hero"></div>
+        <div class="chapter-dot" data-chapter="Глава I" data-target="chapter1"></div>
+        <div class="chapter-dot" data-chapter="Глава II" data-target="chapter2"></div>
+        <div class="chapter-dot" data-chapter="Глава III" data-target="chapter3"></div>
+        <div class="chapter-dot" data-chapter="Глава IV" data-target="chapter4"></div>
+        <div class="chapter-dot" data-chapter="Глава V" data-target="chapter5"></div>
+        <div class="chapter-dot" data-chapter="Глава VI" data-target="chapter6"></div>
+        <div class="chapter-dot" data-chapter="Глава VII" data-target="chapter7"></div>
+        <div class="chapter-dot" data-chapter="Глава VIII" data-target="chapter8"></div>
+        <div class="chapter-dot" data-chapter="Глава IX" data-target="chapter9"></div>
+        <div class="chapter-dot" data-chapter="Глава X" data-target="chapter10"></div>
+        <div class="chapter-dot" data-chapter="Сын" data-target="son"></div>
+        <div class="chapter-dot" data-chapter="Финал" data-target="final"></div>
+    </nav>
+
+    <div class="loader" id="loader">
+        <div class="loader-text">Ниджат Халилов</div>
+        <div class="loader-line"></div>
+    </div>
+
+    <section class="hero" id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <div class="hero-subtitle">Документальная история</div>
+            <h1 class="hero-title">
+                <span>От ничего</span><br>
+                ко всему
+            </h1>
+            <p class="hero-tagline">От всего к ничему. И обратно.</p>
+        </div>
+        <div class="scroll-indicator">
+            <span>Начать путешествие</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <section id="prologue">
+        <div class="prologue-content reveal">
+            <p class="prologue-text">
+                Некоторые люди проживают жизнь.<br>
+                Некоторые люди строят карьеру.<br>
+                Некоторые люди оставляют после себя фотографии, документы и воспоминания.
+            </p>
+            <p class="prologue-highlight">
+                А есть люди, которые оставляют после себя истории.
+            </p>
+            <p class="prologue-text" style="margin-top: 60px;">
+                Истории, которые невозможно рассказать одной датой.
+            </p>
+        </div>
+    </section>
+
+    <!-- Глава I -->
+    <section class="chapter" id="chapter1">
+        <span class="chapter-number">I</span>
+        <div class="chapter-header reveal">
+            <span class="section-number">ГЛАВА I</span>
+            <h2 class="section-title">Ребёнок, который <span>не умел быть обычным</span></h2>
+        </div>
+        <div class="chapter-content">
+            <div class="chapter-text reveal">
+                <p>Задолго до агентств. Задолго до съёмочных площадок. Задолго до брендов, контрактов, презентаций и больших проектов.</p>
+                <p>Был просто мальчик.</p>
+                <p>Мальчик с бесконечным количеством вопросов. Слишком любопытный. Слишком энергичный. Слишком живой.</p>
+                <p>Таких детей обычно называют <em>мечтателями</em>. Потому что они постоянно где-то не здесь. Они смотрят в окно и видят не улицу. Они видят целые миры.</p>
+                <p>Они не могут пройти мимо интересной идеи. Не могут перестать задавать вопросы. Не могут согласиться с тем, что что-то невозможно.</p>
+                <p>Ниджат был именно таким.</p>
+                <p>Пока другие дети думали о том, что происходит сейчас, он уже думал о том, что может произойти завтра.</p>
+                <p>Он придумывал. Фантазировал. Создавал. Наблюдал. Учился. Пробовал. Ошибался. И снова пробовал.</p>
+                <p>Каждый новый день для него был не повторением предыдущего. Каждый день был новой историей.</p>
+            </div>
+            <div class="chapter-visual">
+                <div class="polaroid" style="--rotation: -3deg; transform: rotate(-3deg);">
+                    <div class="image-placeholder" data-src="nijat0" style="width: 300px; height: 350px;">
+                        <span class="image-placeholder-icon">👦</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat0.jpg</span>
+                    </div>
+                    <span class="polaroid-caption">Мальчик с мечтой</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Глава II -->
+    <section class="chapter" id="chapter2">
+        <span class="chapter-number">II</span>
+        <div class="chapter-header reveal">
+            <span class="section-number">ГЛАВА II</span>
+            <h2 class="section-title">Первые шаги <span>перед камерой</span></h2>
+        </div>
+        <div class="chapter-content">
+            <div class="chapter-visual" style="order: -1;">
+                <div class="polaroid" style="--rotation: 5deg; transform: rotate(5deg); margin-left: auto;">
+                    <div class="image-placeholder" data-src="nijat1" style="width: 300px; height: 350px;">
+                        <span class="image-placeholder-icon">🎬</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat1.jpg</span>
+                    </div>
+                    <span class="polaroid-caption">Первая роль</span>
+                </div>
+            </div>
+            <div class="chapter-text reveal">
+                <p>Иногда судьба приходит тихо. Без громких объявлений. Без предупреждений. Без фанфар.</p>
+                <p>Она просто открывает дверь. И предлагает сделать первый шаг.</p>
+                <p>Для Ниджата такой дверью стало кино.</p>
+                <p>Сначала это были небольшие роли. Небольшие съёмки. Небольшие возможности. Но большие мечты редко начинаются с большого.</p>
+                <p>Они начинаются с первого шага. С первого кадра. С первого съёмочного дня. С первого ощущения магии, которая появляется между камерой и человеком.</p>
+                <p>Кино оказалось не просто профессией. Оно стало языком. Способом рассказывать истории. Способом показывать людям то, что невозможно объяснить словами.</p>
+                <p>На площадках он наблюдал. Слушал. Учился. Впитывал всё.</p>
+                <p>Он видел режиссёров. Видел операторов. Видел, как рождаются проекты.</p>
+                <p>И где-то глубоко внутри постепенно появлялась мысль. Очень простая. Очень опасная. Очень важная.</p>
+                <p><em>"А что если однажды я смогу создавать всё это сам?"</em></p>
+                <p>Тогда он ещё не знал ответа. Но уже начал движение к нему.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Глава III -->
+    <section class="chapter" id="chapter3">
+        <span class="chapter-number">III</span>
+        <div class="chapter-header reveal">
+            <span class="section-number">ГЛАВА III</span>
+            <h2 class="section-title">Поезд, который <span>изменил судьбу</span></h2>
+        </div>
+        <div class="chapter-content">
+            <div class="chapter-text reveal">
+                <p>У большинства людей есть история, которую они рассказывают друзьям всю жизнь.</p>
+                <p>У Ниджата есть история про поезд. История настолько необычная, что если бы её показали в кино, многие решили бы, что сценаристы переборщили.</p>
+                <p>Но жизнь иногда пишет лучшие сценарии сама.</p>
+                <p>Он ехал на важнейшее интервью. На встречу, которая могла определить будущее. На возможность попасть в легендарную французскую школу документального кино VARAN.</p>
+                <p>Для многих это был бы повод нервничать. Для многих — повод готовиться. Для многих — повод переживать.</p>
+                <p>Но Ниджат сделал то, что сделал бы только Ниджат.</p>
+                <p><strong>По дороге он снял фильм.</strong></p>
+                <p>Не до поездки. Не за месяц до поездки. Не за неделю. Во время неё. Прямо в пути.</p>
+                <p>Пока другие пассажиры просто ехали к месту назначения, он создавал историю. Пока кто-то смотрел в окно, он уже превращал реальность в кино.</p>
+                <p>Когда настал момент показать свою работу, он показал не просто фильм. Он показал мышление. Он показал характер. Он показал способность создавать из ничего.</p>
+                <p>Именно такие люди меняют индустрии. Именно такие люди находят двери там, где другие видят стены.</p>
+                <p>Некоторые люди готовятся к возможности. Ниджат создаёт возможность по дороге к ней.</p>
+                <p>Именно тогда началась новая глава. Новая страна. Новые знания. Новые горизонты. Новая версия самого себя.</p>
+            </div>
+            <div class="chapter-visual">
+                <div class="polaroid" style="--rotation: -2deg; transform: rotate(-2deg);">
+                    <div class="image-placeholder" data-src="nijat2" style="width: 300px; height: 350px;">
+                        <span class="image-placeholder-icon">🚂</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat2.jpg</span>
+                    </div>
+                    <span class="polaroid-caption">Путь во Францию</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Глава IV -->
+    <section class="chapter" id="chapter4">
+        <span class="chapter-number">IV</span>
+        <div class="chapter-header reveal">
+            <span class="section-number">ГЛАВА IV</span>
+            <h2 class="section-title">Когда мечта <span>стала профессией</span></h2>
+        </div>
+        <div class="chapter-content">
+            <div class="chapter-visual" style="order: -1;">
+                <div class="polaroid" style="--rotation: 4deg; transform: rotate(4deg); margin-left: auto;">
+                    <div class="image-placeholder" data-src="nijat3" style="width: 300px; height: 350px;">
+                        <span class="image-placeholder-icon">🎓</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat3.jpg</span>
+                    </div>
+                    <span class="polaroid-caption">VARAN, Франция</span>
+                </div>
+            </div>
+            <div class="chapter-text reveal">
+                <p>После Грузии мир уже выглядел иначе. Теперь это были не просто мечты. Теперь это были инструменты. Навыки. Опыт. Понимание.</p>
+                <p>Каждый новый проект становился тренировкой. Каждая новая съёмка становилась шагом вперёд. Каждая ошибка превращалась в урок.</p>
+                <p>Он работал больше. Учился быстрее. Требовал от себя больше, чем требовали другие.</p>
+                <p>Потому что талант открывает дверь. Но только дисциплина позволяет пройти через неё.</p>
+                <p>Многие хотят быть творческими людьми. Но мало кто готов работать ради этого каждый день.</p>
+                <p>Ниджат был готов.</p>
+                <p>И результаты постепенно начали говорить сами за себя. Люди начали замечать его идеи. Его подход. Его взгляд на вещи. Его способность видеть решения там, где другие видели проблемы.</p>
+                <p>Мечта больше не была мечтой. Она стала профессией.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Глава V -->
+    <section class="chapter" id="chapter5">
+        <span class="chapter-number">V</span>
+        <div class="chapter-header reveal">
+            <span class="section-number">ГЛАВА V</span>
+            <h2 class="section-title">Art <span>Bakers</span></h2>
+        </div>
+        <div class="chapter-content">
+            <div class="chapter-text reveal">
+                <p>У каждой эпохи есть место, где концентрируется энергия. У каждой индустрии есть точка, вокруг которой начинает вращаться всё остальное.</p>
+                <p>Для азербайджанского креативного сообщества такой точкой однажды стал <strong>Art Bakers</strong>.</p>
+                <p>Это было больше, чем агентство. Больше, чем офис. Больше, чем бизнес.</p>
+                <p>Это была территория идей. Территория экспериментов. Территория людей, которые верили, что реклама может быть искусством. Что бренды могут иметь характер. Что хороший контент способен менять восприятие мира.</p>
+                <p>Art Bakers рос. Проекты становились масштабнее. Клиенты — известнее. Ответственность — больше.</p>
+                <p>Но вместе с этим росло и влияние. Постепенно имя Ниджата становилось всё более заметным в креативной индустрии.</p>
+                <p>Его идеи путешествовали по экранам. По рекламным кампаниям. По презентациям. По городам. По людям.</p>
+                <p>Было ощущение, что он наконец оказался именно там, где всегда должен был быть.</p>
+                <p>В центре творческого шторма. В центре движения. В центре создания нового.</p>
+                <p>И какое-то время казалось, что впереди только рост. Только победы. Только новые вершины.</p>
+                <p>Но жизнь редко пишет настолько простые истории.</p>
+            </div>
+            <div class="chapter-visual">
+                <div class="polaroid" style="--rotation: -4deg; transform: rotate(-4deg);">
+                    <div class="image-placeholder" data-src="nijat4" style="width: 300px; height: 350px;">
+                        <span class="image-placeholder-icon">🎨</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat4.jpg</span>
+                    </div>
+                    <span class="polaroid-caption">Art Bakers</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Глава VI -->
+    <section class="chapter" id="chapter6">
+        <span class="chapter-number">VI</span>
+        <div class="chapter-header reveal">
+            <span class="section-number">ГЛАВА VI</span>
+            <h2 class="section-title">Человек, который <span>никогда не стоит на месте</span></h2>
+        </div>
+        <div class="chapter-content">
+            <div class="chapter-visual" style="order: -1;">
+                <div class="polaroid" style="--rotation: 3deg; transform: rotate(3deg); margin-left: auto;">
+                    <div class="image-placeholder" data-src="nijat5" style="width: 300px; height: 350px;">
+                        <span class="image-placeholder-icon">⚡</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat5.jpg</span>
+                    </div>
+                    <span class="polaroid-caption">В движении</span>
+                </div>
+            </div>
+            <div class="chapter-text reveal">
+                <p>Большинство людей ищут стабильность. Ниджат всегда искал развитие.</p>
+                <p>Ему было тесно внутри одного проекта. Тесно внутри одной идеи. Тесно внутри одной версии самого себя.</p>
+                <p>Он создавал. Закрывал. Начинал заново. Рисковал. Строил. Перестраивал.</p>
+                <p>Для кого-то это выглядело безумием. Для него это была жизнь.</p>
+                <p>Потому что настоящее творчество не умеет стоять на месте. Оно постоянно ищет следующую вершину. Следующую историю. Следующий вызов.</p>
+                <p>Именно поэтому его путь никогда не был прямой линией. Он был похож на горную дорогу. С поворотами. Подъёмами. Спусками. Туманом. И невероятными видами, которые открываются только тем, кто продолжает идти.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline -->
+    <section class="timeline-section" id="timeline">
+        <div class="timeline-container">
+            <div class="timeline-line"></div>
+            
+            <div class="timeline-item reveal" data-image="nijat0">
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Детство в Баку</h3>
+                    <p class="timeline-description">Мальчик с бесконечным количеством вопросов. Слишком любопытный. Слишком энергичный. Слишком живой. Таких детей обычно называют мечтателями.</p>
+                    <div class="timeline-image image-placeholder" data-src="nijat0">
+                        <span class="image-placeholder-icon">📷</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat0.jpg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item reveal" data-image="nijat1">
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Первое кино</h3>
+                    <p class="timeline-description">Сначала небольшие роли. Небольшие съёмки. Небольшие возможности. Но большие мечты редко начинаются с большого.</p>
+                    <div class="timeline-image image-placeholder" data-src="nijat1">
+                        <span class="image-placeholder-icon">🎬</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat1.jpg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item reveal" data-image="nijat2">
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Поезд мечты</h3>
+                    <p class="timeline-description">История настолько необычная, что если бы её показали в кино, многие решили бы, что сценаристы переборщили.</p>
+                    <div class="timeline-image image-placeholder" data-src="nijat2">
+                        <span class="image-placeholder-icon">🚂</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat2.jpg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item reveal" data-image="nijat3">
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">VARAN</h3>
+                    <p class="timeline-description">Французская школа документального кино. Новые знания. Новые горизонты. Новая версия самого себя.</p>
+                    <div class="timeline-image image-placeholder" data-src="nijat3">
+                        <span class="image-placeholder-icon">🇫</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat3.jpg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item reveal" data-image="nijat4">
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Art Bakers</h3>
+                    <p class="timeline-description">Больше, чем агентство. Больше, чем офис. Больше, чем бизнес. Это была территория идей.</p>
+                    <div class="timeline-image image-placeholder" data-src="nijat4">
+                        <span class="image-placeholder-icon">🎨</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat4.jpg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item reveal" data-image="nijat5">
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Путь к вершине</h3>
+                    <p class="timeline-description">Проекты становились масштабнее. Клиенты — известнее. Имя Ниджата становилось всё более заметным.</p>
+                    <div class="timeline-image image-placeholder" data-src="nijat5">
+                        <span class="image-placeholder-icon">⬆️</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat5.jpg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item reveal" data-image="nijat6">
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Падение</h3>
+                    <p class="timeline-description">Всё, что ты строил годами, начинает рушиться. Медленно. Постепенно. Кусок за куском.</p>
+                    <div class="timeline-image image-placeholder" data-src="nijat6">
+                        <span class="image-placeholder-icon">⬇️</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat6.jpg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item reveal" data-image="nijat7">
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Самая тяжёлая битва</h3>
+                    <p class="timeline-description">Болезнь близкого человека. Мир меняется сразу. Без предупреждения. Все важные вещи внезапно становятся неважными.</p>
+                    <div class="timeline-image image-placeholder" data-src="nijat7">
+                        <span class="image-placeholder-icon">❤️</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat7.jpg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item reveal" data-image="nijat8">
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Возвращение</h3>
+                    <p class="timeline-description">Настоящее возвращение выглядит тихо. С одного решения. Потом ещё одного. И однажды ты замечаешь, что снова идёшь вперёд.</p>
+                    <div class="timeline-image image-placeholder" data-src="nijat8">
+                        <span class="image-placeholder-icon">🔄</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat8.jpg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item reveal" data-image="nijat9">
+                <div class="timeline-node"></div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Новое начало</h3>
+                    <p class="timeline-description">Он не вернулся в прошлое. Он стал лучше прошлого. Мудрее. Спокойнее. Точнее.</p>
+                    <div class="timeline-image image-placeholder" data-src="nijat9">
+                        <span class="image-placeholder-icon">✨</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat9.jpg</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Глава VII -->
+    <section class="chapter" id="chapter7">
+        <span class="chapter-number">VII</span>
+        <div class="chapter-header reveal">
+            <span class="section-number">ГЛАВА VII</span>
+            <h2 class="section-title">Падение</h2>
+        </div>
+        <div class="chapter-content">
+            <div class="chapter-text reveal">
+                <p>Есть момент, о котором не любят рассказывать успешные люди.</p>
+                <p>Не потому что стыдно. Не потому что больно.</p>
+                <p>А потому что его невозможно объяснить тем, кто никогда через это не проходил.</p>
+                <p>Момент, когда ты стоишь посреди собственной жизни и понимаешь: всё, что ты строил годами, начинает рушиться.</p>
+                <p>Не за один день. Не за одну неделю. Не за один месяц.</p>
+                <p>Медленно. Постепенно. Кусок за куском.</p>
+                <p>Сначала уходят проекты. Потом планы. Потом люди. Потом уверенность. Потом приходит тишина.</p>
+                <p>Та самая тишина, которая громче любого шума.</p>
+                <p>Когда телефон больше не звонит так часто. Когда встречи отменяются. Когда люди, которые ещё вчера называли тебя братом, другом и партнёром, вдруг становятся незнакомцами.</p>
+            </div>
+            <div class="chapter-visual">
+                <div class="polaroid" style="--rotation: -5deg; transform: rotate(-5deg);">
+                    <div class="image-placeholder" data-src="nijat10" style="width: 300px; height: 350px;">
+                        <span class="image-placeholder-icon">📷</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat10.jpg</span>
+                    </div>
+                    <span class="polaroid-caption">Момент истины</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Глава VIII -->
+    <section class="chapter" id="chapter8">
+        <span class="chapter-number">VIII</span>
+        <div class="chapter-header reveal">
+            <span class="section-number">ГЛАВА VIII</span>
+            <h2 class="section-title">Самая тяжёлая <span>битва</span></h2>
+        </div>
+        <div class="chapter-content">
+            <div class="chapter-visual" style="order: -1;">
+                <div class="polaroid" style="--rotation: 3deg; transform: rotate(3deg); margin-left: auto;">
+                    <div class="image-placeholder" data-src="nijat11" style="width: 300px; height: 350px;">
+                        <span class="image-placeholder-icon">❤️</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat11.jpg</span>
+                    </div>
+                    <span class="polaroid-caption">Сила любви</span>
+                </div>
+            </div>
+            <div class="chapter-text reveal">
+                <p>Но есть испытания страшнее денег. Страшнее бизнеса. Страшнее долгов. Страшнее провалов.</p>
+                <p>Испытания, которые невозможно решить работой. Невозможно исправить опытом. Невозможно выиграть силой характера.</p>
+                <p>Когда болеет близкий человек.</p>
+                <p>Мир меняется. Сразу. Без предупреждения.</p>
+                <p>Все важные вещи внезапно становятся неважными. Все большие проблемы становятся маленькими. Все громкие цели становятся тихими.</p>
+                <p>Потому что остаётся только одно желание. Чтобы любимый человек был рядом. Чтобы всё закончилось хорошо. Чтобы жизнь дала ещё немного времени.</p>
+                <p>Именно тогда проявляется настоящая сила человека. Не та сила, которую видят окружающие. А та, которую никто не видит.</p>
+                <p>Сила просыпаться утром. Сила улыбаться, когда внутри нет сил улыбаться. Сила продолжать идти вперёд, когда хочется просто остановиться.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Глава IX -->
+    <section class="chapter" id="chapter9">
+        <span class="chapter-number">IX</span>
+        <div class="chapter-header reveal">
+            <span class="section-number">ГЛАВА IX</span>
+            <h2 class="section-title">Возвращение</h2>
+        </div>
+        <div class="chapter-content">
+            <div class="chapter-text reveal">
+                <p>Иногда люди думают, что возвращение выглядит громко. Как музыка в кино. Как триумфальная сцена. Как моментальная победа.</p>
+                <p>Но настоящее возвращение выглядит иначе.</p>
+                <p>Оно начинается тихо. С одного решения. Потом ещё одного. Потом ещё одного.</p>
+                <p>И однажды ты замечаешь, что снова идёшь вперёд. Уже без прежней наивности. Без лишнего шума. Без желания что-то доказывать всему миру.</p>
+                <p>Просто идёшь. Потому что это твоя природа. Потому что иначе ты не умеешь.</p>
+                <p>Именно таким стал новый Ниджат.</p>
+                <p>Он не вернулся в прошлое. Он стал лучше прошлого. Мудрее. Спокойнее. Точнее.</p>
+                <p>Опыт превратился в оружие. Ошибки превратились в знания. Поражения превратились в фундамент.</p>
+                <p>Легенды не побеждают потому, что не падают. Легенды побеждают потому, что поднимаются. И каждый раз становятся сильнее.</p>
+            </div>
+            <div class="chapter-visual">
+                <div class="polaroid" style="--rotation: -3deg; transform: rotate(-3deg);">
+                    <div class="image-placeholder" data-src="nijat12" style="width: 300px; height: 350px;">
+                        <span class="image-placeholder-icon">🌅</span>
+                        <span class="image-placeholder-text">Изображение</span>
+                        <span class="image-placeholder-filename">nijat12.jpg</span>
+                    </div>
+                    <span class="polaroid-caption">Новый рассвет</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reflection Section -->
+    <section class="reflection-section" id="reflections">
+        <div class="reflection-header reveal">
+            <span class="section-number">ТЕРРИТОРИЯ</span>
+            <h2 class="section-title">Размышлений</h2>
+            <p style="color: var(--gray); margin-top: 20px;">Нажмите на вопрос, чтобы записать свой ответ</p>
+        </div>
+        <div class="reflection-grid">
+            <div class="reflection-card" data-question="1">
+                <h3 class="reflection-question">Какой момент своей жизни ты считаешь самым важным?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q1"></textarea>
+                </div>
+            </div>
+            
+            <div class="reflection-card" data-question="2">
+                <h3 class="reflection-question">Каким достижением ты гордишься больше всего?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q2"></textarea>
+                </div>
+            </div>
+            
+            <div class="reflection-card" data-question="3">
+                <h3 class="reflection-question">Что бы ты изменил, если бы мог вернуться назад?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q3"></textarea>
+                </div>
+            </div>
+            
+            <div class="reflection-card" data-question="4">
+                <h3 class="reflection-question">О чём ты жалеешь?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q4"></textarea>
+                </div>
+            </div>
+            
+            <div class="reflection-card" data-question="5">
+                <h3 class="reflection-question">Какой риск оказался самым правильным?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q5"></textarea>
+                </div>
+            </div>
+            
+            <div class="reflection-card" data-question="6">
+                <h3 class="reflection-question">Какой урок был самым дорогим?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q6"></textarea>
+                </div>
+            </div>
+            
+            <div class="reflection-card" data-question="7">
+                <h3 class="reflection-question">Что помогло тебе не сдаться?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q7"></textarea>
+                </div>
+            </div>
+            
+            <div class="reflection-card" data-question="8">
+                <h3 class="reflection-question">Кто оказал на тебя самое большое влияние?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q8"></textarea>
+                </div>
+            </div>
+            
+            <div class="reflection-card" data-question="9">
+                <h3 class="reflection-question">Что для тебя успех сегодня?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q9"></textarea>
+                </div>
+            </div>
+            
+            <div class="reflection-card" data-question="10">
+                <h3 class="reflection-question">Что бы ты сказал себе двадцатилетнему?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q10"></textarea>
+                </div>
+            </div>
+            
+            <div class="reflection-card" data-question="11">
+                <h3 class="reflection-question">О чём ты мечтаешь сейчас?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q11"></textarea>
+                </div>
+            </div>
+            
+            <div class="reflection-card" data-question="12">
+                <h3 class="reflection-question">Что ещё впереди?<span class="reflection-icon">+</span></h3>
+                <div class="reflection-answer">
+                    <textarea class="reflection-input" placeholder="Напишите здесь свой ответ..." data-storage="q12"></textarea>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Memory Wall -->
+    <section class="memory-wall" id="memory">
+        <div class="memory-wall-container" id="memoryWall">
+            <div class="memory-photo" style="left: 5%; top: 10%; width: 200px; height: 250px;" data-src="nijat13">
+                <div class="image-placeholder" data-src="nijat13" style="width: 100%; height: 100%;">
+                    <span class="image-placeholder-icon">📷</span>
+                    <span class="image-placeholder-text">Изображение</span>
+                    <span class="image-placeholder-filename">nijat13.jpg</span>
+                </div>
+                <div class="memory-photo-overlay">
+                    <h4 class="memory-photo-title">Первые шаги</h4>
+                    <p class="memory-photo-desc">Баку, начало пути</p>
+                </div>
+            </div>
+            
+            <div class="memory-photo" style="left: 25%; top: 5%; width: 180px; height: 220px;" data-src="nijat14">
+                <div class="image-placeholder" data-src="nijat14" style="width: 100%; height: 100%;">
+                    <span class="image-placeholder-icon">📷</span>
+                    <span class="image-placeholder-text">Изображение</span>
+                    <span class="image-placeholder-filename">nijat14.jpg</span>
+                </div>
+                <div class="memory-photo-overlay">
+                    <h4 class="memory-photo-title">Мечты</h4>
+                    <p class="memory-photo-desc">Детство</p>
+                </div>
+            </div>
+            
+            <div class="memory-photo" style="left: 50%; top: 15%; width: 250px; height: 300px;" data-src="nijat15">
+                <div class="image-placeholder" data-src="nijat15" style="width: 100%; height: 100%;">
+                    <span class="image-placeholder-icon">📷</span>
+                    <span class="image-placeholder-text">Изображение</span>
+                    <span class="image-placeholder-filename">nijat15.jpg</span>
+                </div>
+                <div class="memory-photo-overlay">
+                    <h4 class="memory-photo-title">Кино</h4>
+                    <p class="memory-photo-desc">Первая роль</p>
+                </div>
+            </div>
+            
+            <div class="memory-photo" style="left: 75%; top: 8%; width: 170px; height: 210px;" data-src="nijat16">
+                <div class="image-placeholder" data-src="nijat16" style="width: 100%; height: 100%;">
+                    <span class="image-placeholder-icon">📷</span>
+                    <span class="image-placeholder-text">Изображение</span>
+                    <span class="image-placeholder-filename">nijat16.jpg</span>
+                </div>
+                <div class="memory-photo-overlay">
+                    <h4 class="memory-photo-title">VARAN</h4>
+                    <p class="memory-photo-desc">Грузия</p>
+                </div>
+            </div>
+            
+            <div class="memory-photo" style="left: 10%; top: 45%; width: 220px; height: 280px;" data-src="nijat17">
+                <div class="image-placeholder" data-src="nijat17" style="width: 100%; height: 100%;">
+                    <span class="image-placeholder-icon">📷</span>
+                    <span class="image-placeholder-text">Изображение</span>
+                    <span class="image-placeholder-filename">nijat17.jpg</span>
+                </div>
+                <div class="memory-photo-overlay">
+                    <h4 class="memory-photo-title">Art Bakers</h4>
+                    <p class="memory-photo-desc">Команда мечты</p>
+                </div>
+            </div>
+            
+            <div class="memory-photo" style="left: 40%; top: 50%; width: 190px; height: 240px;" data-src="nijat18">
+                <div class="image-placeholder" data-src="nijat18" style="width: 100%; height: 100%;">
+                    <span class="image-placeholder-icon">📷</span>
+                    <span class="image-placeholder-text">Изображение</span>
+                    <span class="image-placeholder-filename">nijat18.jpg</span>
+                </div>
+                <div class="memory-photo-overlay">
+                    <h4 class="memory-photo-title">Успех</h4>
+                    <p class="memory-photo-desc">Вершина</p>
+                </div>
+            </div>
+            
+            <div class="memory-photo" style="left: 65%; top: 55%; width: 200px; height: 260px;" data-src="nijat19">
+                <div class="image-placeholder" data-src="nijat19" style="width: 100%; height: 100%;">
+                    <span class="image-placeholder-icon">📷</span>
+                    <span class="image-placeholder-text">Изображение</span>
+                    <span class="image-placeholder-filename">nijat19.jpg</span>
+                </div>
+                <div class="memory-photo-overlay">
+                    <h4 class="memory-photo-title">Семья</h4>
+                    <p class="memory-photo-desc">Главное в жизни</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Time Capsule -->
+    <section class="time-capsule" id="capsule">
+        <div class="capsule-container reveal">
+            <div class="capsule-form">
+                <div class="capsule-icon">📮</div>
+                <h2 class="capsule-title">Письмо в будущее</h2>
+                <p class="capsule-subtitle">Напишите послание себе через 10 лет</p>
+                <textarea class="capsule-textarea" id="capsuleText" placeholder="Дорогой я из будущего...
+
+Вспомни, каким ты был в 2026 году. Что тебя волновало? О чём ты мечтал? Кем ты был?
+
+Напиши себе о том, что ты чувствуешь сейчас. О том, через что ты прошёл. О том, что ты понял.
+
+Это письмо сохранится в твоём браузере, и ты сможешь вернуться к нему, когда захочешь."></textarea>
+                <button class="capsule-save" id="saveCapsule">Сохранить послание</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Son's Chapter -->
+    <section class="son-chapter" id="son">
+        <div class="son-content reveal">
+            <span class="section-number">ГЛАВА ОТ СЫНА</span>
+            <h2 class="section-title" style="margin-bottom: 80px;">Мой <span>отец</span>, мой герой</h2>
+            
+            <div class="son-letter">
+                <p>И вот здесь история перестаёт быть биографией. Потому что дальше её рассказываю я. <span class="highlight">Твой сын.</span></p>
+                <p>Если честно, я никогда не видел в тебе только отца. Наверное, потому что ты никогда не был только отцом.</p>
+                <p>Ты всегда был чем-то большим. Моим другом. Моим напарником. Моим любимым собеседником. Человеком, которому я могу написать в любое время. Человеком, с которым можно говорить пять минут или пять часов. И всё равно будет интересно.</p>
+                <p>Я люблю твой юмор. Люблю то, как ты смотришь на жизнь. Люблю то, как ты умеешь превращать даже сложные моменты в истории, над которыми потом все смеются.</p>
+                <p>Я люблю наши разговоры. Люблю наши споры. Люблю наши приключения. Люблю то, что рядом с тобой никогда не бывает скучно.</p>
+                <p>Но больше всего я люблю то, что ты <span class="highlight">настоящий</span>. В мире, где многие играют роли, ты всегда оставался собой.</p>
+                <p>С возрастом я понял одну важную вещь. Я восхищаюсь не твоими успехами. Не компаниями. Не проектами. Не достижениями. Не людьми, которых ты впечатлил.</p>
+                <p>Я восхищаюсь тем, <span class="highlight">сколько раз ты находил силы начинать заново</span>.</p>
+                <p>Потому что я видел не только победы. Я видел трудности. Я видел тяжёлые периоды. Я видел моменты, когда было особенно сложно. И каждый раз ты продолжал идти. Каждый раз. Без исключений.</p>
+                <p>Именно поэтому для меня ты герой. Не потому что выигрывал. А потому что не сдавался.</p>
+                <p>Я горжусь не тем, чего ты достиг. Я горжусь тем, <span class="highlight">кем ты являешься</span>.</p>
+                <p>Добрым человеком. Сильным человеком. Честным человеком. Человеком, который умеет любить. Человеком, который умеет мечтать. Человеком, который умеет бороться.</p>
+                <p>Спасибо тебе за всё. За все разговоры до поздней ночи. За все советы. За все шутки. За все приключения. За все моменты, когда ты был рядом.</p>
+                <p>За то, что научил меня не бояться начинать сначала. За то, что показал мне, каким может быть настоящий мужчина. За то, что показал мне, что сила — это не отсутствие боли. Сила — это способность идти дальше несмотря на неё.</p>
+                <p>Спасибо, что ты мой отец. Спасибо, что ты мой друг. Спасибо, что ты <span class="highlight">Ниджат Халилов</span>.</p>
+            </div>
+            
+            <div class="son-signature">
+                <p class="son-signature-text">И если однажды кто-нибудь спросит меня, какой самый ценный подарок я получил в жизни —</p>
+                <p class="son-signature-text" style="margin-top: 20px; font-size: 1.8rem;">Мне повезло быть твоим сыном.</p>
+                <p class="son-signature-name">С бесконечной любовью, твой сын</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Epilogue -->
+    <section class="chapter" id="chapter10">
+        <span class="chapter-number">X</span>
+        <div class="chapter-header reveal">
+            <span class="section-number">ЭПИЛОГ</span>
+            <h2 class="section-title">История <span>продолжается</span></h2>
+        </div>
+        <div class="chapter-content">
+            <div class="chapter-text reveal">
+                <p>Жизнь часто пытаются измерить результатами. Должностями. Деньгами. Наградами.</p>
+                <p>Но годы проходят. Компании меняются. Проекты заканчиваются. Люди приходят и уходят.</p>
+                <p>И остаётся только одно. История.</p>
+                <p>История человека. История характера. История пути.</p>
+                <p>История человека, который множество раз начинал с нуля. История человека, который отказывался сдаваться. История человека, который продолжает идти вперёд.</p>
+                <p>И поэтому эта книга ещё не закончена.</p>
+                <p>Потому что впереди новые главы. Новые мечты. Новые вершины. Новые приключения. Новые истории.</p>
+                <p>И самое интересное — они ещё даже не написаны.</p>
+                <p style="font-size: 2rem; color: var(--yellow); font-family: 'Playfair Display', serif;">
+                    От ничего ко всему.<br>
+                    От всего к ничему.<br>
+                    И обратно.
+                </p>
+                <p style="margin-top: 40px; color: var(--yellow);">Продолжение следует...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final Section -->
+    <section class="final-section" id="final">
+        <div class="final-light" id="finalLight"></div>
+        <div class="final-content" id="finalContent">
+            <p class="final-text">Самые интересные главы ещё впереди.</p>
+            <p class="final-text">История продолжается.</p>
+            <p class="final-text final-signature">С любовью.<br>Твой сын.</p>
+        </div>
+    </section>
+
+    <!-- Secret Chapter -->
+    <div class="secret-chapter" id="secretChapter">
+        <button class="secret-close" id="secretClose">×</button>
+        <div class="secret-content">
+            <h2 class="secret-title">🤫 Секретная глава</h2>
+            <p class="secret-text">
+                Эта история рассказана не полностью.<br><br>
+                Потому что настоящая история не может поместиться ни в одну книгу, ни на один сайт.<br><br>
+                Она продолжается каждый день. В каждом новом дне. В каждом новом решении.<br><br>
+                И самое главное в ней — не прошлое и не настоящее.<br><br>
+                А будущее.<br><br>
+                <span style="color: var(--yellow);">История ещё не закончена.</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Easter Egg Toast -->
+    <div class="easter-egg-toast" id="easterEggToast"></div>
+
+    <!-- Image Viewer -->
+    <div class="image-viewer" id="imageViewer">
+        <button class="image-viewer-close" id="imageViewerClose">×</button>
+        <img src="" alt="" id="viewerImage">
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        const cursor = document.querySelector('.cursor');
+        const cursorFollower = document.querySelector('.cursor-follower');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        let followerX = 0, followerY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.1;
+            cursorY += (mouseY - cursorY) * 0.1;
+            followerX += (mouseX - followerX) * 0.05;
+            followerY += (mouseY - followerY) * 0.05;
+
+            cursor.style.left = cursorX - 10 + 'px';
+            cursor.style.top = cursorY - 10 + 'px';
+            cursorFollower.style.left = followerX - 4 + 'px';
+            cursorFollower.style.top = followerY - 4 + 'px';
+
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        document.querySelectorAll('a, button, .polaroid, .timeline-item, .reflection-card, .memory-photo').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        const mouseLight = document.querySelector('.mouse-light');
+        document.addEventListener('mousemove', (e) => {
+            mouseLight.style.left = e.clientX + 'px';
+            mouseLight.style.top = e.clientY + 'px';
+        });
+
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = 15 + Math.random() * 10 + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 2500);
+        });
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = (scrollTop / docHeight) * 100;
+            document.getElementById('progressBar').style.width = scrollPercent + '%';
+        });
+
+        const chapters = document.querySelectorAll('.chapter-dot');
+        const sections = document.querySelectorAll('section[id]');
+
+        chapters.forEach(chapter => {
+            chapter.addEventListener('click', () => {
+                const target = document.getElementById(chapter.dataset.target);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            chapters.forEach(chapter => {
+                chapter.classList.remove('active');
+                if (chapter.dataset.target === current) {
+                    chapter.classList.add('active');
+                }
+            });
+        });
+
+        const reveals = document.querySelectorAll('.reveal');
+        reveals.forEach(reveal => {
+            ScrollTrigger.create({
+                trigger: reveal,
+                start: 'top 80%',
+                onEnter: () => reveal.classList.add('visible'),
+                once: true
+            });
+        });
+
+        const chapterParagraphs = document.querySelectorAll('.chapter-text p');
+        chapterParagraphs.forEach(p => {
+            ScrollTrigger.create({
+                trigger: p,
+                start: 'top 85%',
+                onEnter: () => p.classList.add('visible'),
+                once: true
+            });
+        });
+
+        const timelineItems = document.querySelectorAll('.timeline-item');
+        timelineItems.forEach(item => {
+            gsap.from(item.querySelector('.timeline-content'), {
+                scrollTrigger: {
+                    trigger: item,
+                    start: 'top 80%',
+                    toggleActions: 'play none none none'
+                },
+                opacity: 0,
+                x: item.classList.contains('odd') ? -50 : 50,
+                duration: 1
+            });
+        });
+
+        const reflectionCards = document.querySelectorAll('.reflection-card');
+        reflectionCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const wasExpanded = card.classList.contains('expanded');
+                reflectionCards.forEach(c => c.classList.remove('expanded'));
+                if (!wasExpanded) {
+                    card.classList.add('expanded');
+                }
+            });
+        });
+
+        reflectionCards.forEach(card => {
+            const input = card.querySelector('.reflection-input');
+            const storageKey = input.dataset.storage;
+            const saved = localStorage.getItem('reflection_' + storageKey);
+            if (saved) {
+                input.value = saved;
+            }
+            input.addEventListener('input', () => {
+                localStorage.setItem('reflection_' + storageKey, input.value);
+            });
+        });
+
+        const polaroids = document.querySelectorAll('.polaroid');
+        polaroids.forEach(polaroid => {
+            const rotation = polaroid.style.getPropertyValue('--rotation') || '0deg';
+            polaroid.addEventListener('mouseenter', () => {
+                gsap.to(polaroid, { rotation: 0, scale: 1.05, duration: 0.3 });
+            });
+            polaroid.addEventListener('mouseleave', () => {
+                gsap.to(polaroid, { rotation: rotation, scale: 1, duration: 0.3 });
+            });
+        });
+
+        const memoryPhotos = document.querySelectorAll('.memory-photo');
+        memoryPhotos.forEach((photo, i) => {
+            gsap.from(photo, {
+                scrollTrigger: {
+                    trigger: '#memory',
+                    start: 'top 70%'
+                },
+                opacity: 0,
+                scale: 0.5,
+                duration: 0.8,
+                delay: i * 0.1
+            });
+        });
+
+        const imageViewer = document.getElementById('imageViewer');
+        const viewerImage = document.getElementById('viewerImage');
+        const imageViewerClose = document.getElementById('imageViewerClose');
+
+        function loadImages() {
+            document.querySelectorAll('[data-src]').forEach(el => {
+                const src = `${el.dataset.src}.jpg`;
+                const img = new Image();
+                
+                img.onload = function() {
+                    if (!el.querySelector('img')) {
+                        const imgEl = document.createElement('img');
+                        imgEl.src = src;
+                        imgEl.alt = el.dataset.src;
+                        el.appendChild(imgEl);
+                        el.classList.add('loaded');
+                    }
+                };
+                
+                img.onerror = function() {
+                    el.classList.remove('loaded');
+                };
+                
+                img.src = src;
+            });
+        }
+
+        loadImages();
+
+        document.querySelectorAll('[data-src]').forEach(el => {
+            el.addEventListener('click', () => {
+                const src = `${el.dataset.src}.jpg`;
+                viewerImage.src = src;
+                viewerImage.onerror = function() {
+                    this.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300" fill="%231a1a1a"%3E%3Crect width="400" height="300"/%3E%3Ctext x="50%25" y="50%25" fill="%23888" text-anchor="middle" dy=".3em" font-family="sans-serif" font-size="14"%3E' + el.dataset.src + '.jpg%3C/text%3E%3C/svg%3E';
+                };
+                imageViewer.classList.add('active');
+            });
+        });
+
+        imageViewerClose.addEventListener('click', () => {
+            imageViewer.classList.remove('active');
+        });
+
+        imageViewer.addEventListener('click', (e) => {
+            if (e.target === imageViewer) {
+                imageViewer.classList.remove('active');
+            }
+        });
+
+        const capsuleText = document.getElementById('capsuleText');
+        const saveCapsule = document.getElementById('saveCapsule');
+
+        const savedCapsule = localStorage.getItem('time_capsule');
+        if (savedCapsule) {
+            capsuleText.value = savedCapsule;
+        }
+
+        saveCapsule.addEventListener('click', () => {
+            localStorage.setItem('time_capsule', capsuleText.value);
+            showEasterEgg('Послание сохранено! 📮');
+        });
+
+        let secretSequence = [];
+        const secretCode = ['s', 'e', 'c', 'r', 'e', 't'];
+        let secretTriggered = false;
+
+        document.addEventListener('keydown', (e) => {
+            secretSequence.push(e.key.toLowerCase());
+            secretSequence = secretSequence.slice(-6);
+            
+            if (secretSequence.join('') === secretCode.join('') && !secretTriggered) {
+                secretTriggered = true;
+                document.getElementById('secretChapter').classList.add('active');
+            }
+        });
+
+        document.getElementById('secretClose').addEventListener('click', () => {
+            document.getElementById('secretChapter').classList.remove('active');
+        });
+
+        let idleTime = 0;
+        let quoteShown = false;
+        const hiddenQuotes = [
+            "Верь в себя, даже когда никто не верит.",
+            "Каждый день — это новая возможность.",
+            "Не бойся начинать сначала.",
+            "Путь длиной в тысячу миль начинается с одного шага."
+        ];
+
+        document.addEventListener('mousemove', () => { idleTime = 0; });
+        document.addEventListener('keypress', () => { idleTime = 0; });
+
+        setInterval(() => {
+            idleTime++;
+            if (idleTime > 60 && !quoteShown) {
+                quoteShown = true;
+                showEasterEgg(hiddenQuotes[Math.floor(Math.random() * hiddenQuotes.length)]);
+                setTimeout(() => { quoteShown = false; }, 10000);
+            }
+        }, 1000);
+
+        ScrollTrigger.create({
+            trigger: '#final',
+            start: 'top 60%',
+            onEnter: () => {
+                document.getElementById('finalContent').classList.add('visible');
+                setTimeout(() => {
+                    document.getElementById('finalLight').classList.add('active');
+                }, 2000);
+            }
+        });
+
+        function showEasterEgg(message) {
+            const toast = document.getElementById('easterEggToast');
+            toast.textContent = message;
+            toast.classList.add('active');
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        const parallaxElements = document.querySelectorAll('.parallax-image');
+        parallaxElements.forEach(el => {
+            gsap.to(el, {
+                scrollTrigger: {
+                    trigger: el.parentElement,
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: true
+                },
+                y: -50,
+                ease: 'none'
+            });
+        });
+
+        gsap.from('.hero-subtitle', { opacity: 0, y: 30, duration: 1, delay: 2.5 });
+        gsap.from('.hero-title', { opacity: 0, y: 30, duration: 1, delay: 2.8 });
+        gsap.from('.hero-tagline', { opacity: 0, y: 30, duration: 1, delay: 3.1 });
+        gsap.from('.scroll-indicator', { opacity: 0, y: 30, duration: 1, delay: 3.4 });
+
+        gsap.utils.toArray('.chapter-number').forEach(num => {
+            gsap.to(num, {
+                scrollTrigger: {
+                    trigger: num.closest('section'),
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: true
+                },
+                y: -100,
+                ease: 'none'
+            });
+        });
+
+        memoryPhotos.forEach(photo => {
+            photo.addEventListener('mousemove', (e) => {
+                const rect = photo.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                
+                gsap.to(photo, {
+                    rotateX: rotateX,
+                    rotateY: rotateY,
+                    duration: 0.3,
+                    ease: 'power2.out'
+                });
+            });
+
+            photo.addEventListener('mouseleave', () => {
+                gsap.to(photo, {
+                    rotateX: 0,
+                    rotateY: 0,
+                    duration: 0.5,
+                    ease: 'power2.out'
+                });
+            });
+        });
+
+        console.log('%c Ниджат Халилов ', 'background: #FFD400; color: #000; font-size: 20px; padding: 10px;');
+        console.log('%c От ничего ко всему. От всего к ничему. И обратно. ', 'color: #888; font-size: 14px;');
+    </script>
+</body>
+</html>
